@@ -1,0 +1,38 @@
+pipeline:
+  name: Build_and_Push_Docker
+  identifier: Build_and_Push_Docker
+  projectIdentifier: default_project
+  orgIdentifier: default
+  properties:
+    ci:
+      codebase:
+        connectorRef: Harness
+        repoName: Test1
+        build: <+input>
+  stages:
+    - stage:
+        name: Build_and_Push
+        identifier: Build_and_Push
+        type: CI
+        spec:
+          cloneCodebase: true
+          platform:
+            os: Linux
+            arch: Amd64
+          runtime:
+            type: Cloud
+            spec: {}
+          execution:
+            steps:
+              - step:
+                  type: BuildAndPushDockerRegistry
+                  name: Build_And_Push_Image
+                  identifier: Build_And_Push_Image
+                  spec:
+                    connectorRef: dockerconnector
+                    repo: vivekrehal/myrepo
+                    tags:
+                      - <+pipeline.sequenceId>
+                    dockerfile: Dockerfile
+                    context: .
+  tags: {}
